@@ -1,0 +1,65 @@
+#include <SoftwareSerial.h>
+SoftwareSerial BT(10, 11); // RX, TX
+
+#define LM1 2
+#define LM2 3
+#define RM1 4
+#define RM2 5
+#define BRUSH 8
+
+void setup() {
+  pinMode(LM1, OUTPUT);
+  pinMode(LM2, OUTPUT);
+  pinMode(RM1, OUTPUT);
+  pinMode(RM2, OUTPUT);
+  pinMode(BRUSH, OUTPUT);
+  BT.begin(9600);
+  Serial.begin(9600);
+  Serial.println("Bluetooth Controlled Cleaning Robot Ready!");
+}
+
+void moveForward() {
+  digitalWrite(LM1, HIGH); digitalWrite(LM2, LOW);
+  digitalWrite(RM1, HIGH); digitalWrite(RM2, LOW);
+}
+
+void moveBackward() {
+  digitalWrite(LM1, LOW); digitalWrite(LM2, HIGH);
+  digitalWrite(RM1, LOW); digitalWrite(RM2, HIGH);
+}
+
+void turnLeft() {
+  digitalWrite(LM1, LOW); digitalWrite(LM2, HIGH);
+  digitalWrite(RM1, HIGH); digitalWrite(RM2, LOW);
+}
+
+void turnRight() {
+  digitalWrite(LM1, HIGH); digitalWrite(LM2, LOW);
+  digitalWrite(RM1, LOW); digitalWrite(RM2, HIGH);
+}
+
+void stopMotors() {
+  digitalWrite(LM1, LOW); digitalWrite(LM2, LOW);
+  digitalWrite(RM1, LOW); digitalWrite(RM2, LOW);
+}
+
+void loop() {
+  if (BT.available()) {
+    char cmd = BT.read();
+    Serial.println(cmd);
+
+    switch (cmd) {
+      case 'F': moveForward(); break;
+      case 'B': moveBackward(); break;
+      case 'L': turnLeft(); break;
+      case 'R': turnRight(); break;
+      case 'S': stopMotors(); break;
+      case 'C': // Clean
+        digitalWrite(BRUSH, HIGH);
+        delay(4000);
+        digitalWrite(BRUSH, LOW);
+        break;
+      default: stopMotors(); break;
+    }
+  }
+}
